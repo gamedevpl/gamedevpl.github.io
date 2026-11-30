@@ -108,6 +108,10 @@ section.channels{padding:0 0 80px}
 
 footer{border-top:1px solid var(--panel-border);padding:26px 0 40px;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer .wrap{align-items:center}
+footer .made{display:flex;align-items:center;gap:10px}
+footer .made .logo{font-size:1.15em}
+footer .made .logo img{width:26px;height:22px;margin-right:7px}
 footer a{color:var(--muted)}
 footer a:hover{color:var(--text)}
 
@@ -181,8 +185,8 @@ footer a:hover{color:var(--text)}
 
 <footer>
   <div class="wrap">
-    <span data-t="foot">Made by Grzegorz at gamedev.pl</span>
-    <span><a href="https://www.gamedev.pl">www.gamedev.pl</a></span>
+    <span class="made"><span data-t="foot">Made by</span> <a class="logo" href="https://www.gamedev.pl"><img src="/mascot.svg" alt="">gamedev<span class="tq">.pl</span></a></span>
+    <span data-t="since">Gamedev since 1997</span>
   </div>
 </footer>
 
@@ -200,7 +204,7 @@ const T = {
     lede: "Labs, explainers and a C++ engine series from gamedev.pl. Open a page and it runs: no install, no sign-up, source on GitHub.",
     ctaPlay: "Create & play on gamedev.pl", ctaBrowse: "Browse projects",
     projTitle: "Projects", projSub: "Everything runs live in WebGL2, WebGPU or WebAssembly.",
-    chanTitle: "Follow along", open: "Open", foot: "Made by Grzegorz at gamedev.pl",
+    chanTitle: "Follow along", open: "Open", foot: "Made by", since: "Gamedev since 1997",
     poke: "Poke me", tryThis: "Try this", askMe: "Or just ask me", mascotLabel: "Poke the gamedev.pl mascot",
   },
   pl: {
@@ -211,7 +215,7 @@ const T = {
     lede: "Laby, objaśnienia i seria o silniku w C++ od gamedev.pl. Otwierasz stronę i to działa: bez instalacji, bez logowania, kod na GitHubie.",
     ctaPlay: "Twórz i graj na gamedev.pl", ctaBrowse: "Zobacz projekty",
     projTitle: "Projekty", projSub: "Wszystko działa na żywo w WebGL2, WebGPU albo WebAssembly.",
-    chanTitle: "Obserwuj", open: "Otwórz", foot: "Robi Grzegorz z gamedev.pl",
+    chanTitle: "Obserwuj", open: "Otwórz", foot: "Zrobione przez", since: "Gamedev od 1997",
     poke: "Szturchnij mnie", tryThis: "Zobacz to", askMe: "Albo po prostu zapytaj", mascotLabel: "Szturchnij maskotkę gamedev.pl",
   },
 };

@@ -51,6 +51,7 @@ nav.links a:hover{color:var(--text)}
 .lang button{background:none;border:0;color:var(--turquoise);padding:4px 10px;border-radius:999px;cursor:pointer;font:700 12px var(--sans)}
 .lang button[aria-pressed="true"]{background:var(--turquoise);color:#0f1418}
 @media (max-width:760px){nav.links{display:none}.lang{margin-left:auto}}
+@media (max-width:380px){header.top .wrap{gap:10px;padding:0 12px}.logo{font-size:1.3em}.logo-face{margin-right:7px}.lang button{padding:4px 8px}}
 
 /* hero */
 .hero{position:relative;overflow:hidden}
@@ -75,8 +76,19 @@ h1 .tq{color:var(--turquoise);font-weight:300}
 .say small{display:block;color:#5b6670;font-weight:600;font-size:12px;margin-bottom:2px;text-transform:uppercase;letter-spacing:.6px;font-family:var(--pix)}
 .say button{margin-top:8px;display:block;background:#293742;color:#f4dfb4;border:0;border-radius:999px;padding:5px 12px;font:700 13px var(--sans);cursor:pointer}
 .poke-hint{margin-top:10px;font:700 12px var(--pix);letter-spacing:1px;text-transform:uppercase;color:var(--muted);opacity:.8}
-@media (max-width:820px){.hero .wrap{grid-template-columns:1fr;padding-top:40px;padding-bottom:48px}.buddy{order:-1;min-height:220px;margin-top:70px}}
+@media (max-width:820px){.hero .wrap{grid-template-columns:1fr;padding-top:40px;padding-bottom:48px}.buddy{order:-1;min-height:170px;margin-top:64px}}
 
+.logo-face{display:inline-flex;width:35px;height:30px;margin-right:10px;align-items:center}
+.logo-face img{margin:0!important}
+.logo-face .mascot{width:35px;height:30px;overflow:visible}
+/* mini mascots peeking out of the card thumbnails */
+.peek{position:absolute;right:14px;bottom:0;transform:translateY(105%);transition:transform .35s cubic-bezier(.3,1.5,.6,1);pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.card:hover .peek,.card.peeking .peek{transform:translateY(18%)}
+@media (prefers-reduced-motion:reduce){.peek{transition:none}}
+/* poke combo */
+.buddy-stage.spin{animation:buddy-spin .9s cubic-bezier(.3,1.4,.5,1)}
+@keyframes buddy-spin{0%{transform:none}40%{transform:translateY(-40px) rotate(200deg)}100%{transform:rotate(360deg)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150}
 /* projects */
 section.projects{padding:8px 0 72px}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px}
@@ -125,7 +137,7 @@ footer a:hover{color:var(--text)}
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <a class="logo" href="https://www.gamedev.pl"><img src="/mascot.svg" alt="">gamedev<span class="tq">.pl</span></a>
+      <a class="logo" href="https://www.gamedev.pl"><span class="logo-face" id="logoFace"><img src="/mascot.svg" alt=""></span>gamedev<span class="tq">.pl</span></a>
     </div>
     <nav class="links">
       <a href="#projects" data-t="navProjects">Projects</a>
@@ -184,6 +196,7 @@ footer a:hover{color:var(--text)}
   </section>
 </main>
 
+<canvas id="confetti" aria-hidden="true"></canvas>
 <footer>
   <div class="wrap">
     <span class="made"><span data-t="foot">Made by</span> <a class="logo" href="https://www.gamedev.pl"><img src="/mascot.svg" alt="">gamedev<span class="tq">.pl</span></a></span>
@@ -194,7 +207,7 @@ footer a:hover{color:var(--text)}
 <script type="module">
 import { initSiteMenu } from "/site-menu.js";
 import { PROJECTS, randomItem } from "/kb.js";
-import { mountMascot } from "/mascot/mascot.js";
+import { mountMascot, mountFace } from "/mascot/mascot.js";
 
 const T = {
   en: {
@@ -206,7 +219,7 @@ const T = {
     ctaPlay: "Create & play on gamedev.pl", ctaBrowse: "Browse projects",
     projTitle: "Projects", projSub: "Everything runs live in WebGL2, WebGPU or WebAssembly.",
     chanTitle: "Follow along", open: "Open", foot: "Made by", since: "Gamedev since 1997",
-    poke: "Poke me", tryThis: "Try this", askMe: "Or just ask me", mascotLabel: "Poke the gamedev.pl mascot",
+    poke: "Poke me", tryThis: "Try this", askMe: "Or just ask me", combo: "OK, OK, you win. Go race instead:", mascotLabel: "Poke the gamedev.pl mascot",
   },
   pl: {
     navProjects: "Projekty", navChannels: "Kanały",
@@ -217,7 +230,7 @@ const T = {
     ctaPlay: "Twórz i graj na gamedev.pl", ctaBrowse: "Zobacz projekty",
     projTitle: "Projekty", projSub: "Wszystko działa na żywo w WebGL2, WebGPU albo WebAssembly.",
     chanTitle: "Obserwuj", open: "Otwórz", foot: "Zrobione przez", since: "Gamedev od 1997",
-    poke: "Szturchnij mnie", tryThis: "Zobacz to", askMe: "Albo po prostu zapytaj", mascotLabel: "Szturchnij maskotkę gamedev.pl",
+    poke: "Szturchnij mnie", tryThis: "Zobacz to", askMe: "Albo po prostu zapytaj", combo: "Dobra, dobra, wygrałeś. Idź się pościgać:", mascotLabel: "Szturchnij maskotkę gamedev.pl",
   },
 };
 
@@ -226,9 +239,23 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 function renderGrid(lang) {
   document.getElementById("grid").innerHTML = PROJECTS.map((p) => `
     <a class="card" href="${esc(p.href)}">
-      <div class="thumb"><img src="${esc(p.img)}" alt="" loading="lazy" width="800" height="450"><span class="tag">${esc(p.tag[lang])}</span></div>
+      <div class="thumb"><img src="${esc(p.img)}" alt="" loading="lazy" width="800" height="450"><span class="tag">${esc(p.tag[lang])}</span><span class="peek" data-peek="${esc(p.id)}"></span></div>
       <div class="body"><h3>${esc(p.title[lang])}</h3><p>${esc(p.desc[lang])}</p><div class="go">${esc(T[lang].open)} <span>→</span></div></div>
     </a>`).join("");
+  mountPeeks();
+}
+
+// Each card hides a small mascot in its thumbnail, with its own mood.
+const MOODS = { "fx-lab": "excited", gdc: "curious", "lumen-lab": "thinking", silnik3d: "proud", "neon-canal": "happy", gamedev: "wave" };
+let peekObserver;
+function mountPeeks() {
+  const narrow = matchMedia("(hover: none)").matches;
+  peekObserver?.disconnect();
+  if (narrow) peekObserver = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("peeking", e.isIntersecting)), { rootMargin: "-38% 0px -38% 0px" });
+  document.querySelectorAll("[data-peek]").forEach(el => {
+    mountFace(el, { emotion: MOODS[el.dataset.peek] || "curious", size: 64 });
+    if (narrow) peekObserver.observe(el.closest(".card"));
+  });
 }
 
 let lang = localStorage.getItem("gdpl-lang") || ((navigator.language || "en").toLowerCase().startsWith("pl") ? "pl" : "en");
@@ -247,6 +274,8 @@ function setLang(l) {
   renderGrid(l);
   menu?.render?.();
   document.dispatchEvent(new Event("gdpl:lang"));
+  const b = window.__gdplBuddy;
+  if (b) { b.setEmotion("happy"); setTimeout(() => b.setEmotion(null), 1200); }
 }
 document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
 setLang(lang);
@@ -280,9 +309,64 @@ bubble.addEventListener("click", ev => {
   bubble.classList.remove("on");
   assistant.openPanel();
 });
+// Five pokes in a row: he spins, throws pixels and gives up his favourite.
+let pokes = [];
+function onPoke() {
+  const now = Date.now();
+  pokes = pokes.filter(t => now - t < 2500).concat(now);
+  if (pokes.length < 5) { suggest(); return; }
+  pokes = [];
+  const stage = document.getElementById("buddy");
+  stage.classList.remove("spin"); void stage.offsetWidth; stage.classList.add("spin");
+  const r = stage.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2);
+  const canal = PROJECTS.find(p => p.id === "neon-canal");
+  bubble.innerHTML = `<small>${esc(T[lang].combo)}</small><a href="${esc(canal.href)}">Neon Canal →</a>`;
+  bubble.classList.add("on");
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => bubble.classList.remove("on"), 7000);
+}
 const buddy = mountMascot(document.getElementById("buddy"), {
-  size: innerWidth < 820 ? 150 : 290, label: T[lang].mascotLabel, idle: "wave", tilt: true, onPoke: suggest,
+  size: innerWidth < 820 ? 130 : 290, label: T[lang].mascotLabel, idle: "wave", tilt: true, onPoke,
 });
+window.__gdplBuddy = buddy;
+
+// Pixel confetti in the brand colours.
+const cf = document.getElementById("confetti"), cfx = cf.getContext("2d");
+let bits = [], cfRun = false;
+function burst(x, y) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cf.width = innerWidth * devicePixelRatio; cf.height = innerHeight * devicePixelRatio;
+  const cols = ["#00e4ac", "#eea75e", "#f4dfb4", "#38bdf8", "#f0f4f8"];
+  for (let i = 0; i < 90; i++) {
+    const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9;
+    bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, s: 4 + Math.random() * 6, c: cols[i % cols.length], life: 70 + Math.random() * 40 });
+  }
+  if (!cfRun) { cfRun = true; requestAnimationFrame(cfFrame); }
+}
+function cfFrame() {
+  const d = devicePixelRatio;
+  cfx.clearRect(0, 0, cf.width, cf.height);
+  bits = bits.filter(b => (b.life -= 1) > 0);
+  for (const b of bits) {
+    b.vy += 0.35; b.vx *= 0.985; b.x += b.vx; b.y += b.vy;
+    cfx.globalAlpha = Math.min(1, b.life / 30);
+    cfx.fillStyle = b.c;
+    cfx.fillRect(Math.round(b.x * d), Math.round(b.y * d), b.s * d, b.s * d);
+  }
+  if (bits.length) requestAnimationFrame(cfFrame); else { cfRun = false; cfx.clearRect(0, 0, cf.width, cf.height); }
+}
+
+// The header mascot pulls out a phone while the page scrolls, like on www.gamedev.pl.
+const logoFace = document.getElementById("logoFace");
+logoFace.textContent = "";
+const logo = mountFace(logoFace, { emotion: "idle", size: 35, className: "mascot--logo" });
+let scrollTimer;
+addEventListener("scroll", () => {
+  logo.set({ scrolling: true });
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => logo.set({ scrolling: false }), 450);
+}, { passive: true });
 setTimeout(() => { if (!bubble.classList.contains("on")) suggest(); }, 2500);
 
 // Background: slow drifting pixel grid in brand turquoise.

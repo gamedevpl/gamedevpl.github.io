@@ -5,6 +5,11 @@
 const ORIGIN = "https://gamedevpl.github.io";
 
 export const PROJECTS = [
+  { id: "game-bot-benchmark", href: `${ORIGIN}/game-bot-benchmark/`, img: "/thumbs/gbb.jpg",
+    tag: { en: "AI · OpenSWOS WASM", pl: "AI · OpenSWOS WASM" },
+    title: { en: "Game Bot Benchmark", pl: "Game Bot Benchmark" },
+    desc: { en: "3 frontier AI coding agents got 60 minutes to code a Sensible World of Soccer bot. Watch 1,800 matches race, inspect AI X-Ray, or play live vs the bots in WebAssembly.",
+            pl: "3 modele AI dostały po 60 minut na napisanie bota do Sensible World of Soccer. Obejrzyj wyścig 1 800 meczów, zbadaj AI X-Ray albo zagraj z botami na żywo w WebAssembly." } },
   { id: "fx-lab", href: `${ORIGIN}/fx-lab/`, img: "/thumbs/fx.jpg",
     tag: { en: "WebGL2 · WebGPU", pl: "WebGL2 · WebGPU" },
     title: { en: "FX Lab", pl: "FX Lab" },
@@ -40,11 +45,18 @@ export const PROJECTS = [
 /** One searchable thing: { kind, project, en, pl, sumEn, sumPl, url }. */
 let itemsPromise;
 export function loadItems() {
-  itemsPromise ??= Promise.all([fx(), gdc(), lumen(), series()]).then(parts => parts.flat());
+  itemsPromise ??= Promise.all([gbb(), fx(), gdc(), lumen(), series()]).then(parts => parts.flat());
   return itemsPromise;
 }
 
 const safe = p => p.catch(err => { console.warn("[gamedevpl.github.io]", err); return []; });
+
+function gbb() {
+  return safe(import(`${ORIGIN}/game-bot-benchmark/src/catalog.js`).then(m => m.EDITIONS.map(e => ({
+    kind: "benchmark", project: "Game Bot Benchmark", en: e.title.en, pl: e.title.pl, sumEn: e.summary.en, sumPl: e.summary.pl,
+    extra: `${e.engine || ""} ${e.subtitle?.en || ""}`, url: `${ORIGIN}/game-bot-benchmark/${e.id}/`,
+  }))));
+}
 
 function fx() {
   return safe(import(`${ORIGIN}/fx-lab/src/catalog.js`).then(m => m.EFFECTS.map(e => ({

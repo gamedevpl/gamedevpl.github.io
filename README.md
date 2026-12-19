@@ -29,8 +29,8 @@
     <td align="center" width="33%" valign="top">
       <a href="https://gamedevpl.github.io/fx-lab/"><img src="./thumbs/fx.jpg" width="260" alt="FX Lab"></a><br>
       <b><a href="https://gamedevpl.github.io/fx-lab/">FX Lab</a></b> · 49 effects<br>
-      <sub>Open <a href="https://gamedevpl.github.io/fx-lab/tactical-nuke-v3/?cam=film&amp;t=5.87&amp;paused=1">Second Sun</a> above a frozen valley and fly through a wall of snow. Explore WebGL2, WebGPU and <a href="https://gamedevpl.github.io/fx-lab/styles/">28 game art styles</a>.</sub><br>
-      <sub><a href="https://github.com/gamedevpl/fx-lab/tree/main/docs/tactical-nuke-v3">Shot breakdown</a> · <a href="https://github.com/gamedevpl/fx-lab">Code &amp; guides</a></sub>
+      <sub>Open <a href="https://gamedevpl.github.io/fx-lab/second-sun/?cam=film&amp;t=5.87&amp;paused=1">Second Sun</a> above a frozen valley and fly through a wall of snow. Explore WebGL2, WebGPU and <a href="https://gamedevpl.github.io/fx-lab/styles/">28 game art styles</a>.</sub><br>
+      <sub><a href="https://github.com/gamedevpl/fx-lab/tree/main/docs/effects/second-sun">Shot breakdown</a> · <a href="https://github.com/gamedevpl/fx-lab">Code &amp; guides</a></sub>
     </td>
     <td align="center" width="33%" valign="top">
       <a href="https://gamedevpl.github.io/gdc/"><img src="./thumbs/gdc.jpg" width="260" alt="Game Design Codex"></a><br>
